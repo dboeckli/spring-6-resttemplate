@@ -732,10 +732,8 @@
             <version>${openapi-jackson-databind-nullable.version}</version>
           </dependency>
           <!--
-                    TODO:
-                    this is a workaround to overwrite the wrong jackson version from this plugin.
-                    when it get fixed in the plugin we do not need this anymore.
-                    workaround needed for: 7.10.0
+                    Workaround: overwrite the wrong jackson version from this plugin.
+                    Remove once fixed upstream (plugin 7.10.0).
                     -->
           <dependency>
             <groupId>tools.jackson.core</groupId>
@@ -760,10 +758,9 @@
               <goal>generate</goal>
             </goals>
             <configuration>
-              <!-- TODO AND WORKAROUND: openapi bug: https://github.com/OpenAPITools/openapi-generator/issues/14648 
-                            another workaround is explained in the ticket with the help of build-helper-maven-plugin where the backslashes are replaced with forward slashes.
+              <!-- Workaround for openapi bug: https://github.com/OpenAPITools/openapi-generator/issues/14648
+                            An alternative workaround using build-helper-maven-plugin (forward slashes) is described in the ticket.
                             -->
-              <!--<inputSpec>${project.build.directory}\restmvc-openapi\openapi.json</inputSpec>-->
               <inputSpec>./target/restmvc-openapi/openapi.json</inputSpec>
               <cleanupOutput>true</cleanupOutput>
 
@@ -793,10 +790,6 @@
                 <generateClientAsBean>true</generateClientAsBean>
                 <generateBuilders>true</generateBuilders>
                 <!-- https://openapi-generator.tech/docs/generators/java/ -->
-                <!--
-                                <dateLibrary>legacy</dateLibrary>
-                                <openApiNullable>true</openApiNullable>
-                                -->
               </configOptions>
             </configuration>
           </execution>

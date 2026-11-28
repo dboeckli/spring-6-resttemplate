@@ -12,7 +12,7 @@ public class SecurityConfig {
 
     @Bean
     @Order(99)
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain filterChain(HttpSecurity http) {
         http.authorizeHttpRequests(authorizeRequests -> {
             authorizeRequests.requestMatchers(EndpointRequest.toAnyEndpoint())
                 .permitAll() // permit all actuator endpoints

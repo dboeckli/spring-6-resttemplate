@@ -20,6 +20,7 @@ import tools.jackson.core.StreamReadFeature;
 import tools.jackson.databind.ObjectMapper;
 
 import java.math.BigDecimal;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 import static guru.springframework.spring6resttemplate.test.util.docker.MvcServerTestUtil.checkMvcDatabaseInitDone;
@@ -134,8 +135,9 @@ class BeerClientImplWithDockerComposeIT {
 
         beerClient.deleteBeer(beerToDelete.getId());
 
+        UUID beerId = beerToDelete.getId();
         HttpClientErrorException thrown = assertThrows(HttpClientErrorException.class,
-                () -> beerClient.getBeerById(beerToDelete.getId()));
+                () -> beerClient.getBeerById(beerId));
         assertEquals(HttpStatusCode.valueOf(HttpStatus.NOT_FOUND.value()), thrown.getStatusCode());
 
         log.error("Exception Status: {} -  {}", thrown.getStatusCode(), thrown.getStatusText());

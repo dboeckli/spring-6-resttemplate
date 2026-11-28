@@ -11,10 +11,13 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.ui.Model;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.mockito.MockitoAnnotations.openMocks;
@@ -93,6 +96,30 @@ class BeerWebControllerTest {
         verify(model).addAttribute("currentPage", 2);
         verify(model).addAttribute("totalPages", 4);
         verify(model).addAttribute("totalElements", 10L);
+    }
+
+    @Test
+    void testGetBeersWithDefaultsAndNoResults() {
+        // Given
+        @SuppressWarnings("unchecked")
+        Page<BeerDTO> emptyPage = mock(Page.class);
+        when(emptyPage.getContent()).thenReturn(List.of());
+        when(emptyPage.getNumber()).thenReturn(0);
+        when(emptyPage.getTotalPages()).thenReturn(0);
+        when(emptyPage.getTotalElements()).thenReturn(0L);
+        when(beerClient.listBeers(isNull(), isNull(), isNull(), eq(0), eq(25))).thenReturn(emptyPage);
+
+        // When
+        String viewName = controller.getBeers(null, null, model);
+
+        // Then
+        assertEquals("beers", viewName);
+        verify(model).addAttribute(eq("beers"), anyList());
+        verify(model).addAttribute("currentPage", 0);
+        verify(model).addAttribute("totalPages", 0);
+        verify(model).addAttribute("totalElements", 0L);
+        verify(model, never()).addAttribute(eq("startPage"), any());
+        verify(model, never()).addAttribute(eq("endPage"), any());
     }
 
 }
