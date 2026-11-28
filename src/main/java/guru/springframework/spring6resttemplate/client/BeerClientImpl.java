@@ -61,16 +61,12 @@ public class BeerClientImpl implements BeerClient {
     @Override
     public BeerDTO createBeer(BeerDTO newBeer) {
         RestTemplate restTemplate = restTemplateBuilder.build();
-        // ResponseEntity<BeerDTO> response =
-        // restTemplate.postForEntity(POST_CREATE_BEER_PATH, newBeer, BeerDTO.class);
-        // return response.getBody();
-
         URI location = restTemplate.postForLocation(POST_CREATE_BEER_PATH, newBeer);
         if (location != null) {
             return restTemplate.getForObject(location.getPath(), BeerDTO.class);
         }
         else {
-            throw new RuntimeException("Failed to create beer. Location header is missing.");
+            throw new IllegalStateException("Failed to create beer. Location header is missing.");
         }
     }
 

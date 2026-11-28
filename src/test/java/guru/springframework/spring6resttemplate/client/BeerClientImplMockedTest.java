@@ -51,7 +51,7 @@ import java.util.List;
 import java.util.UUID;
 
 import static java.util.Collections.singletonList;
-import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
@@ -123,7 +123,7 @@ class BeerClientImplMockedTest {
     }
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         MockitoAnnotations.openMocks(this);
 
         ClientRegistration clientRegistration = clientRegistrationRepository
@@ -174,6 +174,20 @@ class BeerClientImplMockedTest {
     }
 
     @Test
+    void testListBeersWithoutParams() {
+        String response = objectMapper.writeValueAsString(getPage());
+
+        mockServer.expect(method(HttpMethod.GET))
+            .andExpect(header("Authorization", "Bearer " + GIVEN_TOKEN_VALUE))
+            .andExpect(requestTo(baseUrl + BeerClientImpl.GET_LIST_BEER_PATH))
+            .andRespond(withSuccess(response, MediaType.APPLICATION_JSON));
+
+        Page<BeerDTO> beerPage = beerClient.listBeers();
+
+        assertThat(beerPage.getContent()).hasSize(1);
+    }
+
+    @Test
     void testListBeersWithQueryParam() {
         String response = objectMapper.writeValueAsString(getPage());
 
@@ -191,7 +205,64 @@ class BeerClientImplMockedTest {
 
         Page<BeerDTO> beerPage = beerClient.listBeers("ALE", null, null, null, null);
 
-        assertThat(beerPage.getContent().size()).isEqualTo(1);
+        assertThat(beerPage.getContent()).hasSize(1);
+    }
+
+    @Test
+    void testListBeersWithAllQueryParams() {
+        String response = objectMapper.writeValueAsString(getPage());
+
+        mockServer.expect(method(HttpMethod.GET))
+            .andExpect(header("Authorization", "Bearer " + GIVEN_TOKEN_VALUE))
+            .andExpect(requestTo(baseUrl + BeerClientImpl.GET_LIST_BEER_PATH
+                    + "?beerName=ALE&beerStyle=IPA&showInventory=true&pageNumber=0&pageSize=10"))
+            .andRespond(withSuccess(response, MediaType.APPLICATION_JSON));
+
+        Page<BeerDTO> beerPage = beerClient.listBeers("ALE", BeerStyle.IPA, true, 0, 10);
+
+        assertThat(beerPage.getContent()).hasSize(1);
+    }
+
+    @Test
+    void testListBeersWithEmptyBeerNameSkipsParam() {
+        String response = objectMapper.writeValueAsString(getPage());
+
+        mockServer.expect(method(HttpMethod.GET))
+            .andExpect(header("Authorization", "Bearer " + GIVEN_TOKEN_VALUE))
+            .andExpect(requestTo(baseUrl + BeerClientImpl.GET_LIST_BEER_PATH))
+            .andRespond(withSuccess(response, MediaType.APPLICATION_JSON));
+
+        Page<BeerDTO> beerPage = beerClient.listBeers("", null, null, null, null);
+
+        assertThat(beerPage.getContent()).hasSize(1);
+    }
+
+    @Test
+    void testListBeersWithShowInventoryFalseSkipsParam() {
+        String response = objectMapper.writeValueAsString(getPage());
+
+        mockServer.expect(method(HttpMethod.GET))
+            .andExpect(header("Authorization", "Bearer " + GIVEN_TOKEN_VALUE))
+            .andExpect(requestTo(baseUrl + BeerClientImpl.GET_LIST_BEER_PATH))
+            .andRespond(withSuccess(response, MediaType.APPLICATION_JSON));
+
+        Page<BeerDTO> beerPage = beerClient.listBeers(null, null, false, null, null);
+
+        assertThat(beerPage.getContent()).hasSize(1);
+    }
+
+    @Test
+    void testCreateBeerWithoutLocationThrows() {
+        mockServer.expect(method(HttpMethod.POST))
+            .andExpect(header("Authorization", "Bearer " + GIVEN_TOKEN_VALUE))
+            .andExpect(requestTo(baseUrl + BeerClientImpl.POST_CREATE_BEER_PATH))
+            .andRespond(withStatus(HttpStatus.CREATED));
+
+        IllegalStateException thrown = assertThrows(IllegalStateException.class,
+                () -> beerClient.createBeer(givenBeerDTO));
+
+        assertTrue(thrown.getMessage().contains("Location header is missing"));
+        mockServer.verify();
     }
 
     @Test
@@ -266,8 +337,9 @@ class BeerClientImplMockedTest {
             .andExpect(requestToUriTemplate(baseUrl + BeerClientImpl.DELETE_BEER_BY_ID_PATH, givenBeerDTO.getId()))
             .andRespond(withResourceNotFound());
 
+        UUID beerId = givenBeerDTO.getId();
         HttpClientErrorException thrown = assertThrows(HttpClientErrorException.class,
-                () -> beerClient.deleteBeer(givenBeerDTO.getId()));
+                () -> beerClient.deleteBeer(beerId));
         assertEquals(HttpStatusCode.valueOf(HttpStatus.NOT_FOUND.value()), thrown.getStatusCode());
         mockServer.verify();
     }
