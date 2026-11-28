@@ -108,6 +108,12 @@ rest:
     base:
       # restmvc url
       url: "http://localhost:8081"
+    paths:
+      list-beers: /api/v1/beer/listBeers
+      beer-by-id: /api/v1/beer/getBeerById/{beerId}
+      create-beer: /api/v1/beer/createBeer
+      update-beer: /api/v1/beer/editBeer/{beerId}
+      delete-beer: /api/v1/beer/deleteBeer/{beerId}
 
 logging:
   level:
