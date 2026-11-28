@@ -3,6 +3,7 @@ package guru.springframework.spring6resttemplate.client;
 import guru.springframework.spring6resttemplate.config.ConfigurationValues;
 import guru.springframework.spring6resttemplate.config.OAuthClientInterceptor;
 import guru.springframework.spring6resttemplate.config.RestTemplateBuilderConfig;
+import guru.springframework.spring6resttemplate.config.RestTemplateProperties;
 import guru.springframework.spring6resttemplate.dto.BeerDTO;
 import guru.springframework.spring6resttemplate.dto.BeerDTOPageImpl;
 import guru.springframework.spring6resttemplate.dto.BeerStyle;
@@ -86,6 +87,9 @@ class BeerClientImplMockedTest {
     @Autowired
     ConfigurationValues configurationValues;
 
+    @Autowired
+    RestTemplateProperties restTemplateProperties;
+
     private BeerDTO givenBeerDTO;
 
     private String givenBeerDTOJson;
@@ -138,7 +142,7 @@ class BeerClientImplMockedTest {
         mockServer = MockRestServiceServer.bindTo(restTemplate).build();
 
         when(mockRestTemplateBuilder.build()).thenReturn(restTemplate);
-        beerClient = new BeerClientImpl(mockRestTemplateBuilder);
+        beerClient = new BeerClientImpl(mockRestTemplateBuilder, restTemplateProperties);
 
         givenBeerDTO = getBeerDto();
         givenBeerDTOJson = objectMapper.writeValueAsString(givenBeerDTO);
@@ -151,7 +155,8 @@ class BeerClientImplMockedTest {
         mockServer.expect(method(HttpMethod.GET))
             // .andExpect(header("Authorization", "Basic bWFzdGVyOnBhc3N3b3Jk"))
             .andExpect(header("Authorization", "Bearer " + GIVEN_TOKEN_VALUE))
-            .andExpect(requestTo(baseUrl + BeerClientImpl.GET_LIST_BEER_PATH + "?pageNumber=1&pageSize=25"))
+            .andExpect(
+                    requestTo(baseUrl + restTemplateProperties.getPaths().getListBeers() + "?pageNumber=1&pageSize=25"))
             .andRespond(withSuccess(givenPayload, MediaType.APPLICATION_JSON));
 
         BeerDTOPageImpl<BeerDTO> beerPage = (BeerDTOPageImpl<BeerDTO>) beerClient.listBeers(null, null, null, 1, 25);
@@ -179,7 +184,7 @@ class BeerClientImplMockedTest {
 
         mockServer.expect(method(HttpMethod.GET))
             .andExpect(header("Authorization", "Bearer " + GIVEN_TOKEN_VALUE))
-            .andExpect(requestTo(baseUrl + BeerClientImpl.GET_LIST_BEER_PATH))
+            .andExpect(requestTo(baseUrl + restTemplateProperties.getPaths().getListBeers()))
             .andRespond(withSuccess(response, MediaType.APPLICATION_JSON));
 
         Page<BeerDTO> beerPage = beerClient.listBeers();
@@ -191,7 +196,7 @@ class BeerClientImplMockedTest {
     void testListBeersWithQueryParam() {
         String response = objectMapper.writeValueAsString(getPage());
 
-        URI uri = UriComponentsBuilder.fromUriString(baseUrl + BeerClientImpl.GET_LIST_BEER_PATH)
+        URI uri = UriComponentsBuilder.fromUriString(baseUrl + restTemplateProperties.getPaths().getListBeers())
             .queryParam("beerName", "ALE")
             .build()
             .toUri();
@@ -214,7 +219,7 @@ class BeerClientImplMockedTest {
 
         mockServer.expect(method(HttpMethod.GET))
             .andExpect(header("Authorization", "Bearer " + GIVEN_TOKEN_VALUE))
-            .andExpect(requestTo(baseUrl + BeerClientImpl.GET_LIST_BEER_PATH
+            .andExpect(requestTo(baseUrl + restTemplateProperties.getPaths().getListBeers()
                     + "?beerName=ALE&beerStyle=IPA&showInventory=true&pageNumber=0&pageSize=10"))
             .andRespond(withSuccess(response, MediaType.APPLICATION_JSON));
 
@@ -229,7 +234,7 @@ class BeerClientImplMockedTest {
 
         mockServer.expect(method(HttpMethod.GET))
             .andExpect(header("Authorization", "Bearer " + GIVEN_TOKEN_VALUE))
-            .andExpect(requestTo(baseUrl + BeerClientImpl.GET_LIST_BEER_PATH))
+            .andExpect(requestTo(baseUrl + restTemplateProperties.getPaths().getListBeers()))
             .andRespond(withSuccess(response, MediaType.APPLICATION_JSON));
 
         Page<BeerDTO> beerPage = beerClient.listBeers("", null, null, null, null);
@@ -243,7 +248,7 @@ class BeerClientImplMockedTest {
 
         mockServer.expect(method(HttpMethod.GET))
             .andExpect(header("Authorization", "Bearer " + GIVEN_TOKEN_VALUE))
-            .andExpect(requestTo(baseUrl + BeerClientImpl.GET_LIST_BEER_PATH))
+            .andExpect(requestTo(baseUrl + restTemplateProperties.getPaths().getListBeers()))
             .andRespond(withSuccess(response, MediaType.APPLICATION_JSON));
 
         Page<BeerDTO> beerPage = beerClient.listBeers(null, null, false, null, null);
@@ -255,7 +260,7 @@ class BeerClientImplMockedTest {
     void testCreateBeerWithoutLocationThrows() {
         mockServer.expect(method(HttpMethod.POST))
             .andExpect(header("Authorization", "Bearer " + GIVEN_TOKEN_VALUE))
-            .andExpect(requestTo(baseUrl + BeerClientImpl.POST_CREATE_BEER_PATH))
+            .andExpect(requestTo(baseUrl + restTemplateProperties.getPaths().getCreateBeer()))
             .andRespond(withStatus(HttpStatus.CREATED));
 
         IllegalStateException thrown = assertThrows(IllegalStateException.class,
@@ -270,7 +275,8 @@ class BeerClientImplMockedTest {
         mockServer.expect(method(HttpMethod.GET))
             // .andExpect(header("Authorization", "Basic bWFzdGVyOnBhc3N3b3Jk"))
             .andExpect(header("Authorization", "Bearer " + GIVEN_TOKEN_VALUE))
-            .andExpect(requestToUriTemplate(baseUrl + BeerClientImpl.GET_BEER_BY_ID_PATH, givenBeerDTO.getId()))
+            .andExpect(requestToUriTemplate(baseUrl + restTemplateProperties.getPaths().getBeerById(),
+                    givenBeerDTO.getId()))
             .andRespond(withSuccess(givenBeerDTOJson, MediaType.APPLICATION_JSON));
 
         BeerDTO responseDto = beerClient.getBeerById(givenBeerDTO.getId());
@@ -279,18 +285,20 @@ class BeerClientImplMockedTest {
 
     @Test
     void testCreateBeer() {
-        URI uri = UriComponentsBuilder.fromPath(BeerClientImpl.GET_BEER_BY_ID_PATH).build(givenBeerDTO.getId());
+        URI uri = UriComponentsBuilder.fromPath(restTemplateProperties.getPaths().getBeerById())
+            .build(givenBeerDTO.getId());
 
         mockServer.expect(method(HttpMethod.POST))
             // .andExpect(header("Authorization", "Basic bWFzdGVyOnBhc3N3b3Jk"))
             .andExpect(header("Authorization", "Bearer " + GIVEN_TOKEN_VALUE))
-            .andExpect(requestTo(baseUrl + BeerClientImpl.POST_CREATE_BEER_PATH))
+            .andExpect(requestTo(baseUrl + restTemplateProperties.getPaths().getCreateBeer()))
             .andRespond(withAccepted().location(uri));
 
         mockServer.expect(method(HttpMethod.GET))
             // .andExpect(header("Authorization", "Basic bWFzdGVyOnBhc3N3b3Jk"))
             .andExpect(header("Authorization", "Bearer " + GIVEN_TOKEN_VALUE))
-            .andExpect(requestToUriTemplate(baseUrl + BeerClientImpl.GET_BEER_BY_ID_PATH, givenBeerDTO.getId()))
+            .andExpect(requestToUriTemplate(baseUrl + restTemplateProperties.getPaths().getBeerById(),
+                    givenBeerDTO.getId()))
             .andRespond(withSuccess(givenBeerDTOJson, MediaType.APPLICATION_JSON));
 
         BeerDTO responseDto = beerClient.createBeer(givenBeerDTO);
@@ -299,18 +307,21 @@ class BeerClientImplMockedTest {
 
     @Test
     void testUpdateBeer() {
-        URI uri = UriComponentsBuilder.fromPath(BeerClientImpl.GET_BEER_BY_ID_PATH).build(givenBeerDTO.getId());
+        URI uri = UriComponentsBuilder.fromPath(restTemplateProperties.getPaths().getBeerById())
+            .build(givenBeerDTO.getId());
 
         mockServer.expect(method(HttpMethod.PUT))
             // .andExpect(header("Authorization", "Basic bWFzdGVyOnBhc3N3b3Jk"))
             .andExpect(header("Authorization", "Bearer " + GIVEN_TOKEN_VALUE))
-            .andExpect(requestToUriTemplate(baseUrl + BeerClientImpl.PUT_UPDATE_BEER_PATH, givenBeerDTO.getId()))
+            .andExpect(requestToUriTemplate(baseUrl + restTemplateProperties.getPaths().getUpdateBeer(),
+                    givenBeerDTO.getId()))
             .andRespond(withAccepted().location(uri));
 
         mockServer.expect(method(HttpMethod.GET))
             // .andExpect(header("Authorization", "Basic bWFzdGVyOnBhc3N3b3Jk"))
             .andExpect(header("Authorization", "Bearer " + GIVEN_TOKEN_VALUE))
-            .andExpect(requestToUriTemplate(baseUrl + BeerClientImpl.GET_BEER_BY_ID_PATH, givenBeerDTO.getId()))
+            .andExpect(requestToUriTemplate(baseUrl + restTemplateProperties.getPaths().getBeerById(),
+                    givenBeerDTO.getId()))
             .andRespond(withSuccess(givenBeerDTOJson, MediaType.APPLICATION_JSON));
 
         BeerDTO responseDto = beerClient.updateBeer(givenBeerDTO);
@@ -322,7 +333,8 @@ class BeerClientImplMockedTest {
         mockServer.expect(method(HttpMethod.DELETE))
             // .andExpect(header("Authorization", "Basic bWFzdGVyOnBhc3N3b3Jk"))
             .andExpect(header("Authorization", "Bearer " + GIVEN_TOKEN_VALUE))
-            .andExpect(requestToUriTemplate(baseUrl + BeerClientImpl.DELETE_BEER_BY_ID_PATH, givenBeerDTO.getId()))
+            .andExpect(requestToUriTemplate(baseUrl + restTemplateProperties.getPaths().getDeleteBeer(),
+                    givenBeerDTO.getId()))
             .andRespond(withNoContent());
 
         beerClient.deleteBeer(givenBeerDTO.getId());
@@ -334,7 +346,8 @@ class BeerClientImplMockedTest {
         mockServer.expect(method(HttpMethod.DELETE))
             // .andExpect(header("Authorization", "Basic bWFzdGVyOnBhc3N3b3Jk"))
             .andExpect(header("Authorization", "Bearer " + GIVEN_TOKEN_VALUE))
-            .andExpect(requestToUriTemplate(baseUrl + BeerClientImpl.DELETE_BEER_BY_ID_PATH, givenBeerDTO.getId()))
+            .andExpect(requestToUriTemplate(baseUrl + restTemplateProperties.getPaths().getDeleteBeer(),
+                    givenBeerDTO.getId()))
             .andRespond(withResourceNotFound());
 
         UUID beerId = givenBeerDTO.getId();

@@ -33,7 +33,7 @@ public class BeerWebController {
 
         int totalPages = beerPage.getTotalPages();
         if (totalPages > 0) {
-            int start = Math.clamp(pageNumber - 2, 0, Math.max(0, totalPages - 5));
+            int start = Math.clamp(pageNumber - 2L, 0, Math.max(0, totalPages - 5));
             int end = Math.min(totalPages - 1, start + 4);
             model.addAttribute("startPage", start);
             model.addAttribute("endPage", end);

@@ -1,6 +1,6 @@
 package guru.springframework.spring6resttemplate.config;
 
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.restclient.RestTemplateBuilder;
 import org.springframework.boot.restclient.autoconfigure.RestTemplateBuilderConfigurer;
 import org.springframework.context.annotation.Bean;
@@ -11,10 +11,8 @@ import org.springframework.security.oauth2.client.registration.ClientRegistratio
 import org.springframework.web.util.DefaultUriBuilderFactory;
 
 @Configuration
+@EnableConfigurationProperties(RestTemplateProperties.class)
 public class RestTemplateBuilderConfig {
-
-    @Value("${rest.template.base.url}")
-    private String baseUrl;
 
     @Bean
     @Primary
@@ -33,10 +31,10 @@ public class RestTemplateBuilderConfig {
 
     @Bean
     RestTemplateBuilder restTemplateBuilder(RestTemplateBuilderConfigurer configurer,
-            OAuthClientInterceptor interceptor) {
+            OAuthClientInterceptor interceptor, RestTemplateProperties restTemplateProperties) {
         return configurer.configure(new RestTemplateBuilder())
             .additionalInterceptors(interceptor)
-            .uriTemplateHandler(new DefaultUriBuilderFactory(baseUrl));
+            .uriTemplateHandler(new DefaultUriBuilderFactory(restTemplateProperties.getBase().getUrl()));
     }
 
 }

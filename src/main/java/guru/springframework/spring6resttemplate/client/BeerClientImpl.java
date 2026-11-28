@@ -1,5 +1,6 @@
 package guru.springframework.spring6resttemplate.client;
 
+import guru.springframework.spring6resttemplate.config.RestTemplateProperties;
 import guru.springframework.spring6resttemplate.dto.BeerDTO;
 import guru.springframework.spring6resttemplate.dto.BeerDTOPageImpl;
 import guru.springframework.spring6resttemplate.dto.BeerStyle;
@@ -24,15 +25,7 @@ public class BeerClientImpl implements BeerClient {
 
     private final RestTemplateBuilder restTemplateBuilder;
 
-    public static final String GET_LIST_BEER_PATH = "/api/v1/beer/listBeers";
-
-    public static final String GET_BEER_BY_ID_PATH = "/api/v1/beer/getBeerById/{beerId}";
-
-    public static final String POST_CREATE_BEER_PATH = "/api/v1/beer/createBeer";
-
-    public static final String PUT_UPDATE_BEER_PATH = "/api/v1/beer/editBeer/{beerId}";
-
-    public static final String DELETE_BEER_BY_ID_PATH = "/api/v1/beer/deleteBeer/{beerId}";
+    private final RestTemplateProperties restTemplateProperties;
 
     public Page<BeerDTO> listBeers() {
         return this.listBeers(null, null, null, null, null);
@@ -55,13 +48,13 @@ public class BeerClientImpl implements BeerClient {
     @Override
     public BeerDTO getBeerById(UUID beerId) {
         RestTemplate restTemplate = restTemplateBuilder.build();
-        return restTemplate.getForObject(GET_BEER_BY_ID_PATH, BeerDTO.class, beerId);
+        return restTemplate.getForObject(restTemplateProperties.getPaths().getBeerById(), BeerDTO.class, beerId);
     }
 
     @Override
     public BeerDTO createBeer(BeerDTO newBeer) {
         RestTemplate restTemplate = restTemplateBuilder.build();
-        URI location = restTemplate.postForLocation(POST_CREATE_BEER_PATH, newBeer);
+        URI location = restTemplate.postForLocation(restTemplateProperties.getPaths().getCreateBeer(), newBeer);
         if (location != null) {
             return restTemplate.getForObject(location.getPath(), BeerDTO.class);
         }
@@ -73,20 +66,21 @@ public class BeerClientImpl implements BeerClient {
     @Override
     public BeerDTO updateBeer(BeerDTO beerDTO) {
         RestTemplate restTemplate = restTemplateBuilder.build();
-        restTemplate.put(PUT_UPDATE_BEER_PATH, beerDTO, beerDTO.getId());
+        restTemplate.put(restTemplateProperties.getPaths().getUpdateBeer(), beerDTO, beerDTO.getId());
         return this.getBeerById(beerDTO.getId());
     }
 
     @Override
     public void deleteBeer(UUID id) {
         RestTemplate restTemplate = restTemplateBuilder.build();
-        restTemplate.delete(DELETE_BEER_BY_ID_PATH, id);
+        restTemplate.delete(restTemplateProperties.getPaths().getDeleteBeer(), id);
     }
 
     private UriComponentsBuilder getQueryForListBeer(String beerName, BeerStyle beerStyle, Boolean showInventory,
             Integer pageNumber, Integer pageSize) {
 
-        UriComponentsBuilder uriComponentsBuilder = UriComponentsBuilder.fromPath(GET_LIST_BEER_PATH);
+        UriComponentsBuilder uriComponentsBuilder = UriComponentsBuilder
+            .fromPath(restTemplateProperties.getPaths().getListBeers());
         if (beerName != null && !beerName.isEmpty()) {
             uriComponentsBuilder.queryParam("beerName", beerName);
         }
