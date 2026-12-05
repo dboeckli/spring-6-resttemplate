@@ -1,5 +1,13 @@
 # Spring Framework 6: Beginner to Guru
 
+[![Maven Build](https://github.com/dboeckli/spring-6-resttemplate/actions/workflows/maven-build.yml/badge.svg)](https://github.com/dboeckli/spring-6-resttemplate/actions/workflows/maven-build.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=dboeckli_spring-6-resttemplate&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=dboeckli_spring-6-resttemplate)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=dboeckli_spring-6-resttemplate&metric=coverage)](https://sonarcloud.io/summary/new_code?id=dboeckli_spring-6-resttemplate)
+[![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=dboeckli_spring-6-resttemplate&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=dboeckli_spring-6-resttemplate)
+[![Reliability Rating](https://sonarcloud.io/api/project_badges/measure?project=dboeckli_spring-6-resttemplate&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=dboeckli_spring-6-resttemplate)
+[![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=dboeckli_spring-6-resttemplate&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=dboeckli_spring-6-resttemplate)
+
 ## spring-6-resttemplate
 
 This project acts as a client to the spring-6-resttemplate which runs on port 8086.
@@ -149,7 +157,7 @@ repo, starts opencode, and connects the IntelliJ MCP server.
 Allow the kit source (Codeberg without cloning):
 
 ```powershell
-sbx settings set kit.allowedSources --% "[\"docker.io/\",\"codeberg.org/dboeckli/\"]"
+sbx settings set kit.allowedSources --% "[\"docker.io/\",\"github.com/dboeckli/\",\"codeberg.org/dboeckli/\"]"
 ```
 
 Start a new sandbox:
@@ -284,3 +292,8 @@ kubectl run busybox-test --rm -it --image=busybox:1.36 --namespace=spring-6-rest
 ```
 
 You can use the actuator rest call to verify via port 30086
+
+## Credits
+
+Many thanks to **John Thompson** ([@springframeworkguru](https://github.com/springframeworkguru), [springframework.guru](https://springframework.guru))
+for his excellent Spring Framework / Spring Boot courses on Udemy.
