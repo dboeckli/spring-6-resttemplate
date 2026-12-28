@@ -81,7 +81,7 @@ is needed here. On a normal host (Windows/CI) this does not apply either.
   are remote OCI subcharts (Repsy / Docker Hub). `.run/` scripts `deploy-k8s` / `test-k8s` /
   `uninstall-k8s` wrap the Helm flow.
 - CI (`.github/workflows/`): `maven-build.yml` builds + deploys snapshots and triggers
-  `deploy-and-test-cluster.yml`; `release.yml` runs `mvn release:prepare release:perform` on
+  `deploy-and-test-cluster.yml`; `release.yml` runs `./mvnw release:prepare release:perform` on
   main/master only (version must be `-SNAPSHOT`); SonarCloud analysis runs in the `analyze` job.
   Helm jobs log into Docker Hub (`helm registry login registry-1.docker.io`) to pull the rest-mvc
   subcharts.
