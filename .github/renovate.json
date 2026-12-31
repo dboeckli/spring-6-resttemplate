@@ -60,18 +60,6 @@
     },
     "packageRules": [
         {
-            "description": "Resolve spring-6-rest-mvc from its GitHub Packages repo",
-            "matchDatasources": [
-                "maven"
-            ],
-            "matchPackageNames": [
-                "ch.dboeckli.springframeworkguru.spring-rest-mvc:*"
-            ],
-            "registryUrls": [
-                "https://maven.pkg.github.com/dboeckli/spring-6-rest-mvc"
-            ]
-        },
-        {
             "description": "Ignore Maven APIs/SPIs in pom.xml",
             "matchManagers": [
                 "maven"
@@ -83,6 +71,27 @@
                 "org.apache.maven:*"
             ],
             "enabled": false
+        },
+        {
+            "description": "Use Google Maven Central mirror to avoid Maven Central rate limiting (429/Package lookup failures) in Renovate",
+            "matchDatasources": [
+                "maven"
+            ],
+            "registryUrls": [
+                "https://maven-central.storage-download.googleapis.com/maven2/"
+            ]
+        },
+        {
+            "description": "Resolve spring-6-rest-mvc from its GitHub Packages repo",
+            "matchDatasources": [
+                "maven"
+            ],
+            "matchPackageNames": [
+                "ch.dboeckli.springframeworkguru.spring-rest-mvc:*"
+            ],
+            "registryUrls": [
+                "https://maven.pkg.github.com/dboeckli/spring-6-rest-mvc"
+            ]
         },
         {
             "matchDatasources": [
